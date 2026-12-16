@@ -82,7 +82,7 @@ const organizationSchema = {
   logo: `${SITE_URL}/images/logo.png`,
   description: 'Business Technology & Intelligence company',
   email: 'info@sabilabs.co.ke',
-  telephone: ['+254757041695', '+254792322034'],
+  telephone: ['+254792322034'],
   address: {
     '@type': 'PostalAddress',
     postOfficeBoxNumber: '79170',

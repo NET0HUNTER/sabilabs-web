@@ -18,9 +18,9 @@ export default function FooterSection() {
               <MailIcon size={16} />
               <span>Contact Us</span>
             </Link>
-            <a href="tel:+254757041695" className="inline-flex items-center gap-2 hover:text-[#1D8552] transition-colors">
+            <a href="tel:+254792322034" className="inline-flex items-center gap-2 hover:text-[#1D8552] transition-colors">
               <PhoneIcon size={16} />
-              <span>+254 757 041 695</span>
+              <span>+254 792 322 034</span>
             </a>
             <span className="inline-flex items-center gap-2 px-3 py-1.5 border border-[#D8E2DD] text-[13px] text-[#525E59]">
               Nairobi, Kenya (EAT)
@@ -156,7 +156,7 @@ export default function FooterSection() {
             <a href="mailto:info@sabilabs.co.ke" aria-label="Email Sabi Labs" className="hover:text-[#1D8552] transition-colors">
               <MailIcon size={20} />
             </a>
-            <a href="tel:+254757041695" aria-label="Call Sabi Labs" className="hover:text-[#1D8552] transition-colors">
+            <a href="tel:+254792322034" aria-label="Call Sabi Labs" className="hover:text-[#1D8552] transition-colors">
               <PhoneIcon size={19} />
             </a>
           </div>

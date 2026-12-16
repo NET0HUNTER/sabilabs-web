@@ -33,7 +33,7 @@ export default function ContactSection() {
       }
     } catch {
       setStatus('error');
-      setMessage('Network error submitting form. Please email info@sabilabs.co.ke or call +254 757 041 695.');
+      setMessage('Network error submitting form. Please email info@sabilabs.co.ke or call +254 792 322 034.');
     }
   }
 
@@ -60,8 +60,6 @@ export default function ContactSection() {
             <div>
               <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">TELEPHONE</p>
               <p className="body-md font-semibold text-[#121715] mt-1">
-                <a href="tel:+254757041695" className="hover:text-[#1D8552]">+254 757 041 695</a>
-                {' · '}
                 <a href="tel:+254792322034" className="hover:text-[#1D8552]">+254 792 322 034</a>
               </p>
             </div>

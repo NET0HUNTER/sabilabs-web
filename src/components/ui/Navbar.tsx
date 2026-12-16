@@ -161,7 +161,7 @@ const MEGA_MENUS: Record<Exclude<MenuKey, null>, { cols: MegaColumn[]; widthClas
             items: [
               { label: 'Request a Consultation', href: '/contact' },
               { label: 'info@sabilabs.co.ke', href: 'mailto:info@sabilabs.co.ke' },
-              { label: '+254 757 041 695', href: 'tel:+254757041695' },
+              { label: '+254 792 322 034', href: 'tel:+254792322034' },
             ],
           },
         ],

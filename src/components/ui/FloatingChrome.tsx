@@ -189,7 +189,7 @@ export default function FloatingChrome() {
                 </div>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D8552]">Phone (East Africa)</p>
-                  <p className="font-semibold text-[#121715]">+254 757 041 695 · +254 792 322 034</p>
+                  <p className="font-semibold text-[#121715]">+254 792 322 034</p>
                 </div>
               </div>
             </div>
