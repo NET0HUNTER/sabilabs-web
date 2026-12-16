@@ -1,84 +1,119 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import React from 'react';
 import { notFound } from 'next/navigation';
+import { createPageMetadata } from '@/lib/seo';
 import { caseStudies, getCaseStudy } from '@/lib/siteContent';
-import { Eyebrow, PageMain, SectionContainer } from '@/components/ui/Primitives';
-import { createPageMetadata, safeJsonLd, SITE_URL } from '@/lib/seo';
+import { SubpageHeader } from '@/components/ui/SubpageHeader';
+import FinalCtaBanner from '@/components/ui/FinalCtaBanner';
 
 export function generateStaticParams() {
-  return caseStudies.map(({ slug }) => ({ slug }));
+  return caseStudies.map((s) => ({ slug: s.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<'/case-studies/[slug]'>): Promise<Metadata> {
-  const study = getCaseStudy((await params).slug);
-  return study ? createPageMetadata({
-    title: `${study.title} Case Study | Sabi Labs`,
-    description: study.challenge,
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const study = getCaseStudy(slug);
+  if (!study) return {};
+  return createPageMetadata({
+    title: `${study.title} | Sabi Labs`,
+    description: study.solution,
     path: `/case-studies/${study.slug}`,
-  }) : {};
+  });
 }
 
-export default async function CaseStudyPage({ params }: PageProps<'/case-studies/[slug]'>) {
-  const study = getCaseStudy((await params).slug);
+export default async function CaseStudyDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const study = getCaseStudy(slug);
   if (!study) notFound();
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Case Studies', item: `${SITE_URL}/case-studies` },
-      { '@type': 'ListItem', position: 3, name: study.title, item: `${SITE_URL}/case-studies/${study.slug}` },
-    ],
-  };
-
   return (
-    <PageMain>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
-      <article>
-        <header className="section-shell">
-          <SectionContainer>
-            <div className="mx-auto max-w-5xl text-center">
-              <Eyebrow>{study.industry} / Case Study</Eyebrow>
-              <h1 className="editorial-heading">{study.title}</h1>
-              <p className="section-copy mx-auto">A purpose-built response to a real operational requirement.</p>
-            </div>
-          </SectionContainer>
-        </header>
+    <main>
+      <SubpageHeader
+        eyebrow={`${study.industry} · ${study.monogram}`}
+        title={study.title}
+        description={study.clientContext}
+        dark
+        breadcrumb={[{ label: 'Case Studies', href: '/case-studies' }, { label: study.title }]}
+      />
 
-        <section className="section-shell border-y border-[var(--border)]">
-          <SectionContainer>
-            <div className="mx-auto max-w-5xl">
-              <NarrativeBlock number="01" title="Client context"><p>{study.clientContext}</p></NarrativeBlock>
-              <NarrativeBlock number="02" title="Operational challenge"><p>{study.challenge}</p></NarrativeBlock>
-              <NarrativeBlock number="03" title="Requirements"><BulletList items={study.requirements} /></NarrativeBlock>
-              <NarrativeBlock number="04" title="Approach"><p>{study.approach}</p></NarrativeBlock>
-              <NarrativeBlock number="05" title="Solution developed"><p>{study.solution}</p></NarrativeBlock>
-              <NarrativeBlock number="06" title="Implementation"><p>{study.implementation}</p></NarrativeBlock>
-              <NarrativeBlock number="07" title="Results" last><BulletList items={study.results} accent /></NarrativeBlock>
+      {/* KPI Impact Strip */}
+      <section className="w-full bg-[#F4F8F6] border-b border-[#D8E2DD]">
+        <div className="sabi-container py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">
+              HEADLINE IMPACT
+            </p>
+            <p className="heading-2 text-[#121715] mt-1">{study.impactMetric}</p>
+          </div>
+          <p className="body-lg text-[#394640] max-w-[600px]">{study.impactCaption}</p>
+        </div>
+      </section>
+
+      {/* Structured Architecture Breakdown */}
+      <section className="w-full bg-white py-16 lg:py-24">
+        <div className="sabi-container grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-7 space-y-10">
+            <div>
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">
+                01 · THE CHALLENGE
+              </p>
+              <p className="body-lg text-[#394640] mt-3">{study.challenge}</p>
             </div>
 
-            <div className="mx-auto mt-16 flex max-w-5xl flex-col items-start justify-between gap-6 border-t border-[var(--border)] pt-8 md:flex-row md:items-center">
-              <p className="max-w-xl text-base leading-7 text-[var(--text-secondary)]">Facing a similar operational challenge? Start with the context—not a predetermined product.</p>
-              <Link href="/contact" className="button button-primary shrink-0">Book a Consultation <span aria-hidden="true">→</span></Link>
+            <div>
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">
+                02 · ANALYSIS &amp; APPROACH
+              </p>
+              <p className="body-lg text-[#394640] mt-3">{study.approach}</p>
             </div>
-          </SectionContainer>
-        </section>
-      </article>
-    </PageMain>
+
+            <div>
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">
+                03 · ENGINEERED SOLUTION
+              </p>
+              <p className="body-lg text-[#394640] mt-3">{study.solution}</p>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">
+                04 · IMPLEMENTATION
+              </p>
+              <p className="body-lg text-[#394640] mt-3">{study.implementation}</p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 space-y-6">
+            <div className="p-8 border border-[#D8E2DD] bg-[#F4F8F6]">
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#121715] mb-4">
+                CORE REQUIREMENTS
+              </p>
+              <ul className="space-y-3 body-md text-[#394640]">
+                {study.requirements.map((req) => (
+                  <li key={req} className="flex items-start gap-2.5">
+                    <span className="mt-2 w-1.5 h-1.5 bg-[#1D8552] shrink-0" />
+                    <span>{req}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="p-8 bg-[#0B0F0E] text-white">
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#22C57A] mb-4">
+                VERIFIED RESULTS
+              </p>
+              <ul className="space-y-3 body-md text-[#D8E2DD]">
+                {study.results.map((res) => (
+                  <li key={res} className="flex items-start gap-2.5">
+                    <span className="text-[#22C57A] font-bold">✓</span>
+                    <span>{res}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <FinalCtaBanner />
+    </main>
   );
-}
-
-function NarrativeBlock({ number, title, children, last = false }: { number: string; title: string; children: React.ReactNode; last?: boolean }) {
-  return (
-    <section className={`grid gap-5 py-10 md:grid-cols-[90px_240px_minmax(0,1fr)] md:gap-8 md:py-14 ${last ? '' : 'border-b border-[var(--border)]'}`}>
-      <p className="text-xs font-bold tracking-[0.16em] text-[var(--accent)]">{number}</p>
-      <h2 className="text-xl font-bold uppercase tracking-[-0.02em] text-[var(--text-primary)]">{title}</h2>
-      <div className="text-lg leading-8 text-[var(--text-secondary)]">{children}</div>
-    </section>
-  );
-}
-
-function BulletList({ items, accent = false }: { items: string[]; accent?: boolean }) {
-  return <ul className="grid gap-3">{items.map((item) => <li key={item} className={`flex gap-3 ${accent ? 'text-[var(--text-primary)]' : ''}`}><span aria-hidden="true" className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />{item}</li>)}</ul>;
 }

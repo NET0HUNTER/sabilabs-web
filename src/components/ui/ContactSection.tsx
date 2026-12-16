@@ -1,126 +1,176 @@
 'use client';
 
-import { useState } from 'react';
-import { Button, Eyebrow, SectionContainer, SectionIntro } from './Primitives';
-
-type FormData = { name: string; company: string; email: string; phone: string; interest: string; message: string; website: string };
-const initialData: FormData = { name: '', company: '', email: '', phone: '', interest: '', message: '', website: '' };
+import React, { useState } from 'react';
+import { ActionButton } from './ActionButton';
 
 export default function ContactSection() {
-  const [formData, setFormData] = useState(initialData);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState('');
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = event.target;
-    setFormData((data) => ({ ...data, [name]: value }));
-    if (errors[name]) setErrors((current) => ({ ...current, [name]: '' }));
-  };
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (formData.website) return;
-    const nextErrors: Record<string, string> = {};
-    if (formData.name.trim().length < 2) nextErrors.name = 'Please enter your name.';
-    if (formData.company.trim().length < 2) nextErrors.company = 'Please enter your organisation.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) nextErrors.email = 'Please enter a valid email.';
-    if (!formData.interest) nextErrors.interest = 'Please select an area of interest.';
-    if (formData.message.trim().length < 10) nextErrors.message = 'Please share a little more about the project.';
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
-
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setStatus('submitting');
-    try {
-      const response = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: process.env.NEXT_PUBLIC_WEB3FORMS_KEY || 'YOUR_ACCESS_KEY_HERE', subject: `New enquiry from ${formData.name} — ${formData.company}`, from_name: 'SabiLabs Website', ...formData }) });
-      const result = await response.json();
-      if (!result.success) throw new Error('Submission failed');
-      setStatus('sent');
-      setFormData(initialData);
-    } catch {
-      setErrors({ submit: 'We could not send this enquiry. Please email us directly.' });
-      setStatus('idle');
-    }
-  };
+    setMessage('');
 
-  const fieldClass = 'glass-input min-h-12 w-full rounded-[var(--radius-sm)] px-4 py-3 text-[15px]';
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || 'YOUR_ACCESS_KEY_HERE';
+    formData.append('access_key', accessKey);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success) {
+        setStatus('success');
+        setMessage('Thank you. Our Nairobi engineering team has received your inquiry and will respond within one business day.');
+        form.reset();
+      } else {
+        setStatus('error');
+        setMessage('Unable to submit automatically right now. Please email info@sabilabs.co.ke directly.');
+      }
+    } catch {
+      setStatus('error');
+      setMessage('Network error submitting form. Please email info@sabilabs.co.ke or call +254 757 041 695.');
+    }
+  }
 
   return (
-    <section id="contact" className="section-shell border-t border-[var(--border)]">
-      <SectionContainer>
-        <SectionIntro
-          headingLevel="h1"
-          eyebrow="Let's Talk"
-          heading="Start With a Conversation."
-          description={<>No sales pitch. Just a focused discussion about your business challenge and whether we&apos;re the right partner to solve it.</>}
-        />
-        <div className="grid gap-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,.75fr)] lg:gap-24">
+    <section className="w-full bg-white py-16 lg:py-24">
+      <div className="sabi-container grid grid-cols-1 lg:grid-cols-12 gap-12">
+        {/* Left: Direct Contact Details */}
+        <div className="lg:col-span-5 space-y-8">
           <div>
-            {status === 'sent' ? (
-              <div className="sabi-card flex min-h-[360px] flex-col justify-center"><Eyebrow>Enquiry Received</Eyebrow><h3 className="mb-4 text-3xl font-bold text-[var(--text-primary)]">Thank you for reaching out.</h3><p className="max-w-xl text-[var(--text-secondary)]">We&apos;ll review your enquiry and get back to you within one business day.</p></div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="glass-panel grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 md:p-8">
-                <input name="website" value={formData.website} onChange={handleChange} tabIndex={-1} autoComplete="off" className="visually-hidden-honeypot" aria-hidden="true" />
-                <Field label="Name" name="name" value={formData.name} onChange={handleChange} error={errors.name} className={fieldClass} required />
-                <Field label="Company / Organisation" name="company" value={formData.company} onChange={handleChange} error={errors.company} className={fieldClass} required />
-                <Field label="Email" name="email" value={formData.email} onChange={handleChange} error={errors.email} className={fieldClass} type="email" required />
-                <Field label="Phone" name="phone" value={formData.phone} onChange={handleChange} className={fieldClass} type="tel" optional />
-                <label className="grid gap-2 sm:col-span-2">
-                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)]">Area of Interest</span>
-                  <select
-                    name="interest"
-                    value={formData.interest}
-                    onChange={handleChange}
-                    className={`${fieldClass} theme-select`}
-                    aria-invalid={Boolean(errors.interest)}
-                    aria-describedby={errors.interest ? 'interest-error' : undefined}
-                    required
-                  >
-                    <option value="" disabled>Select an area of interest</option>
-                    <option value="Business and Technology Advisory">Business and Technology Advisory</option>
-                    <option value="Custom Software and Enterprise Systems">Custom Software and Enterprise Systems</option>
-                    <option value="Business Process Automation and AI">Business Process Automation and AI</option>
-                    <option value="Data Engineering, Analytics and Intelligence">Data Engineering, Analytics and Intelligence</option>
-                    <option value="Systems Integration and Cloud Solutions">Systems Integration and Cloud Solutions</option>
-                    <option value="Geospatial Technology and Spatial Intelligence">Geospatial Technology and Spatial Intelligence</option>
-                    <option value="Cross-Capability Engagement">Cross-Capability Engagement</option>
-                    <option value="Not Sure Yet">Not Sure Yet</option>
-                  </select>
-                  {errors.interest ? <span id="interest-error" className="text-xs text-[var(--error)]">{errors.interest}</span> : null}
-                </label>
-                <label className="grid gap-2 sm:col-span-2"><span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)]">Project Details / Message</span><textarea name="message" value={formData.message} onChange={handleChange} rows={5} className={`${fieldClass} resize-y`} placeholder="Tell us about the challenge, your goals, and any important timing." />{errors.message ? <span className="text-xs text-[var(--error)]">{errors.message}</span> : null}</label>
-                {errors.submit ? <p className="text-sm text-[var(--error)] sm:col-span-2">{errors.submit}</p> : null}
-                <div className="sm:col-span-2"><Button type="submit" disabled={status === 'submitting'}>{status === 'submitting' ? 'Sending…' : 'Send Enquiry'}<span aria-hidden="true">→</span></Button></div>
-              </form>
-            )}
+            <div className="sabi-accent-rule mb-5" />
+            <h2 className="heading-3 text-[#121715]">Direct delivery desk</h2>
+            <p className="body-md text-[#525E59] mt-3">
+              Share your operational goals, integration requirements, or audit scope. Every inquiry is reviewed directly by our technical leads.
+            </p>
           </div>
 
-          <aside className="border-t border-[var(--border)] pt-10 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-1">
-            <Eyebrow>Direct Contact</Eyebrow>
-            <div className="mt-10 grid gap-10">
-              <ContactDetail label="Email"><a href="mailto:info@sabilabs.co.ke" className="break-all hover:text-[var(--accent)]">info@sabilabs.co.ke</a></ContactDetail>
-              <ContactDetail label="Phone">
-                <span className="grid gap-1">
-                  <a href="tel:+254757041695" className="hover:text-[var(--accent)]">+254 757 041 695</a>
-                  <a href="tel:+254792322034" className="hover:text-[var(--accent)]">+254 792 322 034</a>
-                </span>
-              </ContactDetail>
-              <ContactDetail label="Postal Address">P.O. Box 79170 – 00400<br />Nairobi, Kenya</ContactDetail>
+          <div className="space-y-5 border-t border-[#D8E2DD] pt-6">
+            <div>
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">EMAIL</p>
+              <a href="mailto:info@sabilabs.co.ke" className="heading-6 text-[#121715] hover:text-[#1D8552]">
+                info@sabilabs.co.ke
+              </a>
             </div>
-            <div className="mt-12 flex flex-col items-start gap-5">
-              <a href="mailto:info@sabilabs.co.ke?subject=Schedule%20a%20SabiLabs%20Demo" className="button button-secondary">Schedule a Demo</a>
-              <a href="mailto:info@sabilabs.co.ke?subject=Security%20Assessment" className="ui-link text-xs font-bold uppercase tracking-[0.14em] transition-colors">Get a Security Assessment →</a>
+            <div>
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">TELEPHONE</p>
+              <p className="body-md font-semibold text-[#121715] mt-1">
+                <a href="tel:+254757041695" className="hover:text-[#1D8552]">+254 757 041 695</a>
+                {' · '}
+                <a href="tel:+254792322034" className="hover:text-[#1D8552]">+254 792 322 034</a>
+              </p>
             </div>
-          </aside>
+            <div>
+              <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">LOCATION</p>
+              <p className="body-md text-[#394640] mt-1">
+                Nairobi, Kenya (Serving East Africa &amp; Beyond)<br />
+                P.O. Box 79170 – 00400, Nairobi, Kenya
+              </p>
+            </div>
+          </div>
         </div>
-      </SectionContainer>
+
+        {/* Right: Sharp Enterprise Inquiry Form */}
+        <div className="lg:col-span-7 bg-[#F4F8F6] border border-[#D8E2DD] border-t-[3px] border-t-[#1D8552] p-8 lg:p-10">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="name" className="block text-[13px] font-semibold text-[#121715] mb-2">
+                  Full Name *
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Jane Mwangi"
+                  className="w-full h-[48px] px-4 bg-white border border-[#B8C4BE] text-[15px] text-[#121715] focus:outline-none focus:border-[#1D8552]"
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-[13px] font-semibold text-[#121715] mb-2">
+                  Work Email *
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="jane@organization.co.ke"
+                  className="w-full h-[48px] px-4 bg-white border border-[#B8C4BE] text-[15px] text-[#121715] focus:outline-none focus:border-[#1D8552]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="organization" className="block text-[13px] font-semibold text-[#121715] mb-2">
+                  Organization
+                </label>
+                <input
+                  id="organization"
+                  name="organization"
+                  type="text"
+                  placeholder="Company or Institution"
+                  className="w-full h-[48px] px-4 bg-white border border-[#B8C4BE] text-[15px] text-[#121715] focus:outline-none focus:border-[#1D8552]"
+                />
+              </div>
+              <div>
+                <label htmlFor="capability" className="block text-[13px] font-semibold text-[#121715] mb-2">
+                  Primary Area of Interest
+                </label>
+                <select
+                  id="capability"
+                  name="capability"
+                  className="w-full h-[48px] px-4 bg-white border border-[#B8C4BE] text-[15px] text-[#121715] focus:outline-none focus:border-[#1D8552]"
+                >
+                  <option value="Custom Software & ERP">Custom Software &amp; Enterprise ERP</option>
+                  <option value="Process Automation & AI">Business Process Automation &amp; AI</option>
+                  <option value="Data & Analytics">Data Engineering &amp; Analytics</option>
+                  <option value="Systems & Cloud Integration">Systems Integration &amp; Cloud</option>
+                  <option value="Geospatial Intelligence">Geospatial &amp; GIS Platforms</option>
+                  <option value="Cybersecurity Audit">Cybersecurity Assessment</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="message" className="block text-[13px] font-semibold text-[#121715] mb-2">
+                Project Scope &amp; Operational Goals *
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                required
+                rows={5}
+                placeholder="Tell us about your current workflows, systems you need connected, and your target timeline..."
+                className="w-full p-4 bg-white border border-[#B8C4BE] text-[15px] text-[#121715] focus:outline-none focus:border-[#1D8552]"
+              />
+            </div>
+
+            {message && (
+              <div
+                className={`p-4 text-[14px] border ${
+                  status === 'success'
+                    ? 'bg-[#E6F4EC] border-[#1D8552] text-[#0C4529]'
+                    : 'bg-red-50 border-red-300 text-red-900'
+                }`}
+              >
+                {message}
+              </div>
+            )}
+
+            <ActionButton type="submit" variant="primary" disabled={status === 'submitting'}>
+              {status === 'submitting' ? 'Sending inquiry...' : 'Submit project inquiry'}
+            </ActionButton>
+          </form>
+        </div>
+      </div>
     </section>
   );
-}
-
-function Field({ label, error, optional, className, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; optional?: boolean }) {
-  return <label className="grid gap-2"><span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)]">{label}{optional ? <span className="ml-2 font-medium normal-case tracking-normal text-[var(--text-tertiary)]">optional</span> : null}</span><input {...props} className={className} />{error ? <span className="text-xs text-[var(--error)]">{error}</span> : null}</label>;
-}
-
-function ContactDetail({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div><p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">{label}</p><div className="text-xl font-medium leading-7 text-[var(--text-primary)] transition-colors">{children}</div></div>;
 }

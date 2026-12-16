@@ -1,86 +1,102 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import React from 'react';
 import { notFound } from 'next/navigation';
+import { createPageMetadata } from '@/lib/seo';
 import { getIndustry, industries } from '@/lib/siteContent';
-import { Eyebrow, PageMain, SectionContainer } from '@/components/ui/Primitives';
-import { createPageMetadata, safeJsonLd, SITE_URL } from '@/lib/seo';
+import { SubpageHeader } from '@/components/ui/SubpageHeader';
+import FinalCtaBanner from '@/components/ui/FinalCtaBanner';
 
 export function generateStaticParams() {
-  return industries.map(({ slug }) => ({ slug }));
+  return industries.map((ind) => ({ slug: ind.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<'/industries/[slug]'>): Promise<Metadata> {
-  const industry = getIndustry((await params).slug);
-  return industry ? createPageMetadata({
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const industry = getIndustry(slug);
+  if (!industry) return {};
+  return createPageMetadata({
     title: `${industry.title} | Sabi Labs`,
     description: industry.summary,
     path: `/industries/${industry.slug}`,
-  }) : {};
+  });
 }
 
-export default async function IndustryPage({ params }: PageProps<'/industries/[slug]'>) {
-  const industry = getIndustry((await params).slug);
+export default async function IndustryDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const industry = getIndustry(slug);
   if (!industry) notFound();
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Industries', item: `${SITE_URL}/industries` },
-      { '@type': 'ListItem', position: 3, name: industry.title, item: `${SITE_URL}/industries/${industry.slug}` },
-    ],
-  };
-
   return (
-    <PageMain>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
-      <section className="section-shell">
-        <SectionContainer>
-          <div className="mx-auto max-w-5xl text-center">
-            <Eyebrow>Industry Focus</Eyebrow>
-            <h1 className="editorial-heading">{industry.title}</h1>
-            <p className="section-copy mx-auto">{industry.summary}</p>
+    <main>
+      <SubpageHeader
+        eyebrow={industry.badge}
+        title={industry.title}
+        description={industry.operationalContext}
+        breadcrumb={[{ label: 'Industries', href: '/industries' }, { label: industry.shortTitle }]}
+        ctaLabel="Discuss your sector needs"
+        ctaHref="/contact"
+      />
+
+      <section className="w-full bg-white py-16 lg:py-24">
+        <div className="sabi-container grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="p-8 border border-[#D8E2DD] bg-white">
+            <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#525E59] mb-5">
+              COMMON BOTTLENECKS
+            </p>
+            <ul className="space-y-3 body-md text-[#394640]">
+              {industry.challenges.map((c) => (
+                <li key={c} className="flex items-start gap-3">
+                  <span className="mt-2 w-1.5 h-1.5 bg-[#121715] shrink-0" />
+                  <span>{c}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </SectionContainer>
+
+          <div className="p-8 border border-[#D8E2DD] bg-[#F4F8F6]">
+            <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552] mb-5">
+              WHAT WE STUDY FIRST
+            </p>
+            <ul className="space-y-3 body-md text-[#121715]">
+              {industry.studies.map((s) => (
+                <li key={s} className="flex items-start gap-3">
+                  <span className="mt-2 w-1.5 h-1.5 bg-[#1D8552] shrink-0" />
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="p-8 border border-[#D8E2DD] border-t-[3px] border-t-[#1D8552] bg-white">
+            <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552] mb-5">
+              SYSTEMS WE DELIVER
+            </p>
+            <ul className="space-y-3 body-md text-[#121715] font-medium">
+              {industry.systems.map((sys) => (
+                <li key={sys} className="flex items-start gap-3">
+                  <span className="text-[#1D8552] font-bold">→</span>
+                  <span>{sys}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="p-8 bg-[#0B0F0E] text-white">
+            <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#22C57A] mb-5">
+              OPERATIONAL OUTCOMES
+            </p>
+            <ul className="space-y-3 body-md text-[#D8E2DD]">
+              {industry.outcomes.map((o) => (
+                <li key={o} className="flex items-start gap-3">
+                  <span className="text-[#22C57A] font-bold">✓</span>
+                  <span>{o}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
 
-      <section className="section-shell border-y border-[var(--border)]">
-        <SectionContainer>
-          <div className="grid gap-12 lg:grid-cols-[minmax(260px,.7fr)_minmax(0,1.3fr)] lg:gap-20">
-            <div>
-              <Eyebrow>Operational Context</Eyebrow>
-              <h2 className="section-heading">Understand the environment before defining the system.</h2>
-            </div>
-            <p className="text-xl leading-9 text-[var(--text-primary)]">{industry.operationalContext}</p>
-          </div>
-
-          <div className="mt-20 grid gap-8 md:grid-cols-2">
-            <DetailBlock number="01" title="Common challenges" items={industry.challenges} />
-            <DetailBlock number="02" title="What SabiLabs studies" items={industry.studies} />
-            <DetailBlock number="03" title="Systems that may be appropriate" items={industry.systems} note="The right system is defined around each organization’s requirements; these are possible directions, not pre-packaged products." />
-            <DetailBlock number="04" title="Expected business outcomes" items={industry.outcomes} accent />
-          </div>
-
-          <div className="mt-16 flex flex-col items-start justify-between gap-6 border-t border-[var(--border)] pt-8 md:flex-row md:items-center">
-            <p className="max-w-2xl text-base leading-7 text-[var(--text-secondary)]">Our approach combines process discovery, stakeholder workshops, requirements analysis, security and compliance assessment, and system architecture.</p>
-            <Link href="/contact" className="button button-primary shrink-0">Discuss Your Environment <span aria-hidden="true">→</span></Link>
-          </div>
-        </SectionContainer>
-      </section>
-    </PageMain>
-  );
-}
-
-function DetailBlock({ number, title, items, note, accent = false }: { number: string; title: string; items: string[]; note?: string; accent?: boolean }) {
-  return (
-    <article className="sabi-card">
-      <p className="text-xs font-bold tracking-[0.16em] text-[var(--accent)]">{number}</p>
-      <h3 className="mt-5 text-2xl font-bold tracking-[-0.03em] text-[var(--text-primary)]">{title}</h3>
-      {note ? <p className="mt-4 text-sm leading-6 text-[var(--text-secondary)]">{note}</p> : null}
-      <ul className="mt-6 grid gap-3">
-        {items.map((item) => <li key={item} className={`flex gap-3 text-[15px] leading-6 ${accent ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}><span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />{item}</li>)}
-      </ul>
-    </article>
+      <FinalCtaBanner />
+    </main>
   );
 }

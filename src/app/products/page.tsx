@@ -1,31 +1,45 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import { PageMain, SectionContainer, SectionIntro } from '@/components/ui/Primitives';
+import React from 'react';
 import { createPageMetadata } from '@/lib/seo';
+import { SubpageHeader } from '@/components/ui/SubpageHeader';
+import FinalCtaBanner from '@/components/ui/FinalCtaBanner';
+import { ActionButton } from '@/components/ui/ActionButton';
 
-export const metadata: Metadata = createPageMetadata({
-  title: 'Products | Sabi Labs',
-  description: 'View information about reusable business technology products and platforms owned and offered by Sabi Labs.',
+export const metadata = createPageMetadata({
+  title: 'Custom Systems vs Off-the-Shelf | Sabi Labs',
+  description:
+    'Sabi Labs builds custom client-engineered enterprise systems rather than generic off-the-shelf software packages.',
   path: '/products',
 });
 
 export default function ProductsPage() {
   return (
-    <PageMain>
-      <section className="section-shell">
-        <SectionContainer>
-          <SectionIntro
-            headingLevel="h1"
-            eyebrow="SabiLabs Products"
-            heading="A Deliberately Small Product Catalogue."
-            description="Client systems are not automatically SabiLabs products. Our primary work is designing technology around each organization’s requirements, and we only publish reusable platforms here when they are genuinely owned and offered by SabiLabs."
-          />
-          <div className="mx-auto max-w-3xl border-y border-[var(--border)] py-10 text-center">
-            <p className="text-lg leading-8 text-[var(--text-secondary)]">There are no publicly listed products at this time. Completed client systems are documented as case studies instead of being presented as off-the-shelf software.</p>
-            <Link href="/case-studies" className="button button-secondary mt-8">Explore Case Studies <span aria-hidden="true">→</span></Link>
+    <main>
+      <SubpageHeader
+        eyebrow="DELIBERATELY TAILORED"
+        title="Engineered for your business, not off-the-shelf templates"
+        description="Sabi Labs does not sell generic boxed software. We architect, build, and integrate systems modeled directly on your operational rules and growth roadmap."
+        breadcrumb={[{ label: 'Systems Philosophy' }]}
+      />
+
+      <section className="w-full bg-white py-16 lg:py-24">
+        <div className="sabi-container max-w-[920px] space-y-6">
+          <div className="sabi-accent-rule" />
+          <h2 className="heading-3 text-[#121715]">Why organizations choose custom-engineered systems</h2>
+          <p className="body-lg text-[#525E59]">
+            Off-the-shelf tools frequently force growing enterprises, NGOs, and institutions into awkward workarounds, spreadsheet patches, and rigid licensing costs. Every system Sabi Labs delivers is scoped through operational analysis and built to integrate cleanly with your existing accounting, cloud, and field tools.
+          </p>
+          <div className="pt-4 flex flex-wrap gap-4">
+            <ActionButton href="/case-studies" variant="primary">
+              Explore systems we have built
+            </ActionButton>
+            <ActionButton href="/capabilities" variant="tertiary">
+              View all capabilities
+            </ActionButton>
           </div>
-        </SectionContainer>
+        </div>
       </section>
-    </PageMain>
+
+      <FinalCtaBanner />
+    </main>
   );
 }

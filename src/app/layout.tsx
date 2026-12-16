@@ -1,15 +1,30 @@
 import type { Metadata } from 'next';
+import { Poppins, Inter } from 'next/font/google';
 import './globals.css';
 import SmoothScrollProvider from '@/components/providers/SmoothScrollProvider';
-import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import Navbar from '@/components/ui/Navbar';
 import FooterSection from '@/components/ui/FooterSection';
+import FloatingChrome from '@/components/ui/FloatingChrome';
 import { DEFAULT_DESCRIPTION, OG_IMAGE, safeJsonLd, SITE_NAME, SITE_URL } from '@/lib/seo';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.sabilabs.co.ke'),
   title: {
-    default: 'Sabi Labs | Business Technology & Intelligence',
+    default: 'Sabi Labs | Enterprise Software, Automation & Intelligence',
     template: '%s | Sabi Labs',
   },
   description: DEFAULT_DESCRIPTION,
@@ -33,13 +48,13 @@ export const metadata: Metadata = {
     locale: 'en_KE',
     siteName: SITE_NAME,
     url: SITE_URL,
-    title: 'Sabi Labs | Business Technology & Intelligence',
+    title: 'Sabi Labs | Enterprise Software, Automation & Intelligence',
     description: DEFAULT_DESCRIPTION,
     images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sabi Labs | Business Technology & Intelligence',
+    title: 'Sabi Labs | Enterprise Software, Automation & Intelligence',
     description: DEFAULT_DESCRIPTION,
     images: [OG_IMAGE.url],
   },
@@ -87,24 +102,18 @@ const websiteSchema = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-KE" data-theme="white" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en-KE" className={`${poppins.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("sabilabs-theme");if(t!=="white"&&t!=="blue"&&t!=="green"){t="white";localStorage.setItem("sabilabs-theme",t)}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","white")}})()`,
-          }}
-        />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationSchema) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteSchema) }} />
       </head>
-      <body className="font-sans antialiased">
-        <ThemeProvider>
-          <SmoothScrollProvider>
-            <Navbar />
-            {children}
-            <FooterSection />
-          </SmoothScrollProvider>
-        </ThemeProvider>
+      <body className="antialiased bg-white text-[#121715]">
+        <SmoothScrollProvider>
+          <Navbar />
+          {children}
+          <FooterSection />
+          <FloatingChrome />
+        </SmoothScrollProvider>
       </body>
     </html>
   );

@@ -1,29 +1,32 @@
-import type { Metadata } from 'next';
-import { Eyebrow, PageMain, SectionContainer, SectionHeading } from '@/components/ui/Primitives';
+import React from 'react';
 import { createPageMetadata } from '@/lib/seo';
+import { SubpageHeader } from '@/components/ui/SubpageHeader';
 
-export const metadata: Metadata = createPageMetadata({
-  title: 'Terms & Conditions | Sabi Labs',
-  description: 'Read the terms governing general information and service enquiries on the Sabi Labs Limited website.',
+export const metadata = createPageMetadata({
+  title: 'Terms of Use | Sabi Labs',
+  description: 'Website terms of use for Sabi Labs Limited.',
   path: '/terms',
 });
 
 export default function TermsPage() {
   return (
-    <PageMain>
-      <section className="section-shell">
-        <SectionContainer>
-          <div className="max-w-3xl">
-            <Eyebrow>Legal</Eyebrow>
-            <SectionHeading level="h1">Website Terms</SectionHeading>
-            <div className="mt-10 space-y-6 text-base leading-8 text-[var(--text-secondary)]">
-              <p>This website provides general information about SabiLabs, its services, products, and project experience. It does not constitute a binding service proposal or contract.</p>
-              <p>Project scope, deliverables, timelines, fees, confidentiality, and support terms are agreed separately for each engagement.</p>
-              <p>For questions about these terms, email <a className="text-[var(--accent)]" href="mailto:info@sabilabs.co.ke">info@sabilabs.co.ke</a>.</p>
-            </div>
-          </div>
-        </SectionContainer>
+    <main>
+      <SubpageHeader
+        eyebrow="LEGAL & GOVERNANCE"
+        title="Terms of Use"
+        description="Terms governing the use of the Sabi Labs Limited website."
+        breadcrumb={[{ label: 'Terms of Use' }]}
+      />
+      <section className="w-full bg-white py-16 lg:py-24">
+        <div className="sabi-container max-w-[820px] space-y-6 body-md text-[#394640]">
+          <p>
+            All content, architectural descriptions, and visual assets published on this website are the intellectual property of Sabi Labs Limited and are provided for informational purposes.
+          </p>
+          <p>
+            Software engineering, advisory, integration, and security audit engagements are governed by separate written master services agreements executed between Sabi Labs Limited and the client.
+          </p>
+        </div>
       </section>
-    </PageMain>
+    </main>
   );
 }

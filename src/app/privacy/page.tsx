@@ -1,29 +1,39 @@
-import type { Metadata } from 'next';
-import { Eyebrow, PageMain, SectionContainer, SectionHeading } from '@/components/ui/Primitives';
+import React from 'react';
 import { createPageMetadata } from '@/lib/seo';
+import { SubpageHeader } from '@/components/ui/SubpageHeader';
 
-export const metadata: Metadata = createPageMetadata({
+export const metadata = createPageMetadata({
   title: 'Privacy Policy | Sabi Labs',
-  description: 'Read how Sabi Labs Limited handles information submitted through this website and responds to privacy questions and data requests.',
+  description: 'Privacy notice for Sabi Labs Limited.',
   path: '/privacy',
 });
 
 export default function PrivacyPage() {
   return (
-    <PageMain>
-      <section className="section-shell">
-        <SectionContainer>
-          <div className="max-w-3xl">
-            <Eyebrow>Legal</Eyebrow>
-            <SectionHeading level="h1">Privacy Policy</SectionHeading>
-            <div className="mt-10 space-y-6 text-base leading-8 text-[var(--text-secondary)]">
-              <p>SabiLabs uses information submitted through this website only to respond to enquiries, understand project requirements, and provide requested services.</p>
-              <p>We do not sell personal information. Contact details are retained only for legitimate business communication and are handled in line with applicable data protection requirements.</p>
-              <p>For privacy questions or data requests, email <a className="text-[var(--accent)]" href="mailto:info@sabilabs.co.ke">info@sabilabs.co.ke</a>.</p>
-            </div>
-          </div>
-        </SectionContainer>
+    <main>
+      <SubpageHeader
+        eyebrow="LEGAL & GOVERNANCE"
+        title="Privacy Policy"
+        description="How Sabi Labs Limited handles inquiry data and protects client confidentiality."
+        breadcrumb={[{ label: 'Privacy Policy' }]}
+      />
+      <section className="w-full bg-white py-16 lg:py-24">
+        <div className="sabi-container max-w-[820px] space-y-6 body-md text-[#394640]">
+          <p>
+            Sabi Labs Limited collects only the contact and project-scoping details you voluntarily submit through our inquiry forms or direct email communications.
+          </p>
+          <p>
+            We use this information solely to respond to your inquiry, scope technical engagements, and communicate regarding active projects. We never sell or share client information with third-party marketers.
+          </p>
+          <p>
+            For privacy or data-handling requests, contact{' '}
+            <a href="mailto:info@sabilabs.co.ke" className="text-[#1D8552] font-semibold underline">
+              info@sabilabs.co.ke
+            </a>
+            .
+          </p>
+        </div>
       </section>
-    </PageMain>
+    </main>
   );
 }

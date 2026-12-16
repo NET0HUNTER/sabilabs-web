@@ -1,83 +1,52 @@
-'use client';
-
-import { useRef } from 'react';
-import Link from 'next/link';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import React from 'react';
+import Image from 'next/image';
+import { ActionButton } from './ActionButton';
 
 export default function HeroSection() {
-  const containerRef = useRef<HTMLElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const taglineRef = useRef<HTMLParagraphElement>(null);
-
-  useGSAP(() => {
-    if (!headlineRef.current || !taglineRef.current) return;
-
-    const timeline = gsap.timeline({ defaults: { ease: 'power4.out' } });
-
-    timeline
-      .from(headlineRef.current, {
-        y: 28,
-        opacity: 0,
-        duration: 0.75,
-      })
-      .from(taglineRef.current, {
-        y: 14,
-        opacity: 0,
-        duration: 0.55,
-      }, '-=0.38');
-  }, { scope: containerRef });
-
   return (
     <section
       id="hero"
-      ref={containerRef}
-      className="home-hero hero-surface pointer-events-none relative z-10 mt-[var(--header-height)] flex items-center overflow-hidden"
+      className="relative w-full min-h-[760px] lg:h-[817px] overflow-hidden bg-white flex items-center"
     >
-      <div aria-hidden="true" className="hero-grid absolute inset-0" />
+      {/* Full-bleed Isometric 3D Architectural Background */}
+      <div className="absolute inset-0 pointer-events-none select-none">
+        <Image
+          src="/images/hero-architecture.jpg"
+          alt=""
+          fill
+          priority
+          aria-hidden="true"
+          className="object-cover object-right"
+        />
+        {/* Clean left-to-right atmospheric white gradient so left typography has 100% contrast */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.92) 38%, rgba(255,255,255,0.35) 62%, rgba(255,255,255,0) 82%)',
+          }}
+        />
+      </div>
 
-      <div className="site-container pointer-events-auto relative z-10">
-        <div className="mx-auto max-w-[1160px] text-center">
-          <p className="hero-eyebrow mb-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)] sm:text-[13px] sm:tracking-[0.14em] md:mb-6 md:text-sm md:tracking-[0.16em]">
-            Sabi Labs Limited · Business Technology &amp; Intelligence
-          </p>
-
-          <h1
-            ref={headlineRef}
-            className="hero-heading mx-auto max-w-[1160px] font-bold uppercase text-[var(--text-primary)]"
-            style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)' }}
-          >
-            <span className="hidden xl:block">We Transform Business Operations</span>
-            <span className="hidden xl:block">Into Intelligent Digital Systems.</span>
-
-            <span className="hidden md:block xl:hidden">We Transform Business</span>
-            <span className="hidden md:block xl:hidden">Operations Into</span>
-            <span className="hidden md:block xl:hidden">Intelligent Digital</span>
-            <span className="hidden md:block xl:hidden">Systems.</span>
-
-            <span className="block md:hidden">We Transform</span>
-            <span className="block md:hidden">Business</span>
-            <span className="block md:hidden">Operations Into</span>
-            <span className="block md:hidden">Intelligent</span>
-            <span className="block md:hidden">Digital Systems.</span>
+      {/* Left-aligned Editorial Content (exact UiPath Hero geometry: x=52px, H1 max-w 760px, body max-w 536px) */}
+      <div className="sabi-container relative z-10 pt-[148px] pb-[88px] lg:pt-[152px] lg:pb-[72px]">
+        <div className="max-w-[760px]">
+          <h1 className="display-xl text-[#121715]">
+            Your clear path to intelligent systems
           </h1>
 
-          <p className="hero-copy-glass ui-copy mx-auto mt-7 text-base font-normal leading-[1.65] sm:text-lg md:mt-8 md:text-xl">
-            We combine business analysis, software engineering, data intelligence and technology integration to design solutions around how organizations actually work.
+          <p className="body-lg text-[#394640] mt-6 max-w-[536px]">
+            Break through operational complexity with custom software, automation, and data intelligence. Built for your workflows. Connected across your systems. Engineered to deliver measurable results.
           </p>
 
-          <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center md:mt-7">
-            <Link href="/contact" className="button button-primary min-h-[52px] sm:px-8">
-              Book a Consultation <span aria-hidden="true" className="ml-2">→</span>
-            </Link>
-            <Link href="/capabilities" className="button button-secondary min-h-[52px] sm:px-8">
-              Explore Capabilities <span aria-hidden="true" className="ml-2 text-[var(--accent)]">→</span>
-            </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <ActionButton href="#path-in-action" variant="primary" size="default">
+              See how
+            </ActionButton>
+            <ActionButton href="/capabilities" variant="tertiary" size="default">
+              Explore capabilities
+            </ActionButton>
           </div>
-
-          <p ref={taglineRef} className="hero-tagline mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-tertiary)] sm:text-xs">
-            Deep Expertise. Secure Execution.
-          </p>
         </div>
       </div>
     </section>

@@ -1,29 +1,24 @@
-import type { Metadata } from 'next';
+import React from 'react';
 import HeroSection from '@/components/ui/HeroSection';
-import ServicesSection from '@/components/ui/ServicesSection';
-import IndustriesSection from '@/components/ui/IndustriesSection';
-import WorkSection from '@/components/ui/WorkSection';
-import TrustSection from '@/components/ui/TrustSection';
-import { FinalCta, HomeAboutPreview, HomePositioning } from '@/components/ui/HomeSections';
-import { createPageMetadata, DEFAULT_DESCRIPTION } from '@/lib/seo';
+import PathInActionSection from '@/components/ui/PathInActionSection';
+import PlatformScrollytelling from '@/components/ui/PlatformScrollytelling';
+import SolutionsGridSection from '@/components/ui/SolutionsGridSection';
+import CaseStudiesCarousel from '@/components/ui/CaseStudiesCarousel';
+import EngineeringSection from '@/components/ui/EngineeringSection';
+import IntelligenceSection from '@/components/ui/IntelligenceSection';
+import FinalCtaBanner from '@/components/ui/FinalCtaBanner';
 
-export const metadata: Metadata = createPageMetadata({
-  title: 'Sabi Labs | Business Technology & Intelligence',
-  description: DEFAULT_DESCRIPTION,
-  path: '/',
-});
-
-export default function Home() {
+export default function HomePage() {
   return (
-    <main className="relative z-10 w-full overflow-x-hidden bg-transparent noise-bg">
+    <main>
       <HeroSection />
-      <HomePositioning />
-      <ServicesSection preview />
-      <IndustriesSection preview />
-      <WorkSection preview />
-      <HomeAboutPreview />
-      <TrustSection />
-      <FinalCta />
+      <PathInActionSection />
+      <PlatformScrollytelling />
+      <SolutionsGridSection />
+      <CaseStudiesCarousel />
+      <EngineeringSection />
+      <IntelligenceSection />
+      <FinalCtaBanner />
     </main>
   );
 }
