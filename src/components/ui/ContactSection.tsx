@@ -19,15 +19,6 @@ export default function ContactSection() {
       return;
     }
 
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim();
-    if (!accessKey || accessKey === 'YOUR_ACCESS_KEY_HERE') {
-      setStatus('error');
-      setFeedback(
-        'Form delivery is not configured on this environment yet. Please email info@sabilabs.co.ke directly.'
-      );
-      return;
-    }
-
     const name = String(formData.get('name') ?? '').trim();
     const email = String(formData.get('email') ?? '').trim();
     const organization = String(formData.get('organization') ?? '').trim() || 'Independent Inquiry';
@@ -37,23 +28,19 @@ export default function ContactSection() {
     setStatus('submitting');
 
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          access_key: accessKey,
-          subject: `[Sabi Labs Inquiry] ${organization} (${capability})`,
-          from_name: 'Sabi Labs Website',
-          replyto: email,
+          name,
+          email,
+          organization,
+          capability,
+          message: scope,
           botcheck: false,
-          Name: name,
-          'Work Email': email,
-          Organization: organization,
-          'Area of Interest': capability,
-          'Project Scope': scope,
         }),
       });
 
