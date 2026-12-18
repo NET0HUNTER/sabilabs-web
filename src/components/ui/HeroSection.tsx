@@ -40,8 +40,8 @@ export default function HeroSection() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <ActionButton href="#path-in-action" variant="primary" size="default">
-              See how
+            <ActionButton href="#platform-overview" variant="primary" size="default">
+              See how it works
             </ActionButton>
             <ActionButton href="/capabilities" variant="tertiary" size="default">
               Explore capabilities

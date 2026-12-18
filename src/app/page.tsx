@@ -1,7 +1,6 @@
 import React from 'react';
 import HeroSection from '@/components/ui/HeroSection';
-import PathInActionSection from '@/components/ui/PathInActionSection';
-import PlatformScrollytelling from '@/components/ui/PlatformScrollytelling';
+import PlatformOverviewSection from '@/components/ui/PlatformOverviewSection';
 import SolutionsGridSection from '@/components/ui/SolutionsGridSection';
 import CaseStudiesCarousel from '@/components/ui/CaseStudiesCarousel';
 import EngineeringSection from '@/components/ui/EngineeringSection';
@@ -12,8 +11,7 @@ export default function HomePage() {
   return (
     <main>
       <HeroSection />
-      <PathInActionSection />
-      <PlatformScrollytelling />
+      <PlatformOverviewSection />
       <SolutionsGridSection />
       <CaseStudiesCarousel />
       <EngineeringSection />

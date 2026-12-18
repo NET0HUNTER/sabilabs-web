@@ -40,6 +40,7 @@ const MEGA_MENUS: Record<Exclude<MenuKey, null>, { cols: MegaColumn[]; widthClas
             heading: 'PLATFORM OVERVIEW',
             items: [
               { label: 'Explore all capabilities', href: '/capabilities' },
+              { label: 'System architecture', href: '/architecture' },
               { label: 'Our 6-stage methodology', href: '/methodology' },
               { label: 'Book a discovery call', href: '/contact' },
             ],

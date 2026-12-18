@@ -5,35 +5,75 @@ import { ActionButton } from './ActionButton';
 
 export default function ContactSection() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [message, setMessage] = useState('');
+  const [feedback, setFeedback] = useState('');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus('submitting');
-    setMessage('');
+    setFeedback('');
 
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || 'YOUR_ACCESS_KEY_HERE';
-    formData.append('access_key', accessKey);
+
+    // Official Web3Forms honeypot check
+    if (formData.get('botcheck')) {
+      return;
+    }
+
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim();
+    if (!accessKey || accessKey === 'YOUR_ACCESS_KEY_HERE') {
+      setStatus('error');
+      setFeedback(
+        'Form delivery is not configured on this environment yet. Please email info@sabilabs.co.ke directly.'
+      );
+      return;
+    }
+
+    const name = String(formData.get('name') ?? '').trim();
+    const email = String(formData.get('email') ?? '').trim();
+    const organization = String(formData.get('organization') ?? '').trim() || 'Independent Inquiry';
+    const capability = String(formData.get('capability') ?? '').trim();
+    const scope = String(formData.get('message') ?? '').trim();
+
+    setStatus('submitting');
 
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        body: formData,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `[Sabi Labs Inquiry] ${organization} (${capability})`,
+          from_name: 'Sabi Labs Website',
+          replyto: email,
+          botcheck: false,
+          Name: name,
+          'Work Email': email,
+          Organization: organization,
+          'Area of Interest': capability,
+          'Project Scope': scope,
+        }),
       });
+
       const data = await res.json();
-      if (data.success) {
+
+      if (res.ok && data.success) {
         setStatus('success');
-        setMessage('Thank you. Our Nairobi engineering team has received your inquiry and will respond within one business day.');
+        setFeedback(
+          'Thank you. Your inquiry has been received by our Nairobi engineering team. We will respond within one business day.'
+        );
         form.reset();
       } else {
         setStatus('error');
-        setMessage('Unable to submit automatically right now. Please email info@sabilabs.co.ke directly.');
+        setFeedback(
+          data.message || 'Unable to send your inquiry right now. Please email info@sabilabs.co.ke directly.'
+        );
       }
     } catch {
       setStatus('error');
-      setMessage('Network error submitting form. Please email info@sabilabs.co.ke or call +254 792 322 034.');
+      setFeedback('Network error submitting form. Please email info@sabilabs.co.ke or call +254 792 322 034.');
     }
   }
 
@@ -60,22 +100,35 @@ export default function ContactSection() {
             <div>
               <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">TELEPHONE</p>
               <p className="body-md font-semibold text-[#121715] mt-1">
-                <a href="tel:+254792322034" className="hover:text-[#1D8552]">+254 792 322 034</a>
+                <a href="tel:+254792322034" className="hover:text-[#1D8552]">
+                  +254 792 322 034
+                </a>
               </p>
             </div>
             <div>
               <p className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#1D8552]">LOCATION</p>
               <p className="body-md text-[#394640] mt-1">
-                Nairobi, Kenya (Serving East Africa &amp; Beyond)<br />
+                Nairobi, Kenya (Serving East Africa &amp; Beyond)
+                <br />
                 P.O. Box 79170 – 00400, Nairobi, Kenya
               </p>
             </div>
           </div>
         </div>
 
-        {/* Right: Sharp Enterprise Inquiry Form */}
+        {/* Right: Sharp Enterprise Inquiry Form (Official Web3Forms Integration) */}
         <div className="lg:col-span-7 bg-[#F4F8F6] border border-[#D8E2DD] border-t-[3px] border-t-[#1D8552] p-8 lg:p-10">
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Hidden spam protection field per official Web3Forms guide */}
+            <input
+              type="checkbox"
+              name="botcheck"
+              className="hidden"
+              style={{ display: 'none' }}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="name" className="block text-[13px] font-semibold text-[#121715] mb-2">
@@ -151,7 +204,7 @@ export default function ContactSection() {
               />
             </div>
 
-            {message && (
+            {feedback && (
               <div
                 className={`p-4 text-[14px] border ${
                   status === 'success'
@@ -159,7 +212,7 @@ export default function ContactSection() {
                     : 'bg-red-50 border-red-300 text-red-900'
                 }`}
               >
-                {message}
+                {feedback}
               </div>
             )}
 
